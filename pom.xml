@@ -72,7 +72,7 @@
                         <id>default-cli</id>
                         <configuration>
                             <!-- Clase principal: módulo/paquete.clase que arranca la aplicación -->
-                            <mainClass>cl.duoc.galditrack/cl.duoc.galditrack.HelloApplication</mainClass>
+                            <mainClass>cl.duoc.galditrack.HelloApplication</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>
