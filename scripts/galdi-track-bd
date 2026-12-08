@@ -1,0 +1,42 @@
+-- =====================================================================
+-- Pastelería Galdi SpA - Base de datos
+-- =====================================================================
+
+SET NAMES utf8mb4;
+
+DROP DATABASE IF EXISTS galdi_track;
+CREATE DATABASE galdi_track CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+USE galdi_track;
+
+-- Catálogo de tipos
+CREATE TABLE tipo_pedido (
+                             id_tipo      INT          NOT NULL,
+                             descripcion  VARCHAR(30)  NOT NULL,
+                             CONSTRAINT pk_tipo_pedido PRIMARY KEY (id_tipo),
+                             CONSTRAINT uq_tipo_pedido_descripcion UNIQUE (descripcion)
+);
+
+-- Entidad relacionada: un cliente puede tener varios pedidos
+CREATE TABLE cliente (
+                         rut             VARCHAR(10)  NOT NULL,
+                         nombre_completo VARCHAR(100) NOT NULL,
+                         telefono        CHAR(9)      NOT NULL,
+                         tipo_cliente    VARCHAR(12)  NOT NULL,
+                         CONSTRAINT pk_cliente PRIMARY KEY (rut),
+                         CONSTRAINT ck_cliente_tipo CHECK (tipo_cliente IN ('PARTICULAR', 'EMPRESA'))
+);
+
+-- Datos comunes de todos los pedido (el código es la clave: formato TOR-0000, COC-0000, CBK-0000)
+CREATE TABLE pedido (
+                        codigo        CHAR(8)     NOT NULL,
+                        id_tipo       INT         NOT NULL,
+                        fecha_entrega DATE        NOT NULL,
+                        franja        VARCHAR(10) NOT NULL,
+                        estado        VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE',
+                        rut_cliente   VARCHAR(10) NOT NULL,
+                        CONSTRAINT pk_pedido PRIMARY KEY (codigo),
+                        CONSTRAINT fk_pedido_tipo FOREIGN KEY (id_tipo) REFERENCES tipo_pedido (id_tipo),
+                        CONSTRAINT fk_pedido_cliente FOREIGN KEY (rut_cliente) REFERENCES cliente (rut),
+                        CONSTRAINT ck_pedido_franja CHECK (franja IN ('MANANA', 'TARDE')),
+                        CONSTRAINT ck_pedido_estado CHECK (estado IN ('PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO'))
+);
