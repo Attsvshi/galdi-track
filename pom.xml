@@ -15,6 +15,7 @@
     </properties>
 
     <dependencies>
+        <!-- JavaFX: controles de interfaz y soporte para archivos FXML -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
@@ -26,6 +27,7 @@
             <version>21.0.6</version>
         </dependency>
 
+        <!-- JUnit 5: pruebas (solo se usan al testear) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
@@ -38,19 +40,28 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Conector JDBC de MySQL: permite que Java se conecte a la base de datos (EA3) -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.3.0</version>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
+            <!-- Compila el proyecto con Java 21 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <source>9</source>
-                    <target>9</target>
+                    <source>21</source>
+                    <target>21</target>
                 </configuration>
             </plugin>
+            <!-- Plugin de JavaFX: permite ejecutar la aplicación con Maven -->
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
@@ -60,7 +71,8 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>cl.duoc.galdidemo/cl.duoc.galditrack.HelloApplication</mainClass>
+                            <!-- Clase principal: módulo/paquete.clase que arranca la aplicación -->
+                            <mainClass>cl.duoc.galditrack/cl.duoc.galditrack.HelloApplication</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>
