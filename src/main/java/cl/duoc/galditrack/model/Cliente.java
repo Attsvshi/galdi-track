@@ -36,3 +36,21 @@ public class Cliente {
             this.nombreCompleto = nombreCompleto.trim();
         }
 }
+    public String getTelefono() { return telefono; }
+
+    public void setTelefono(String telefono) {
+        if (telefono == null || !telefono.matches("\\d{9}")) {
+            throw new IllegalArgumentException("El teléfono debe tener exactamente 9 dígitos.");
+        }
+        this.telefono = telefono;
+    }
+
+    public String getTipoCliente() { return tipoCliente; }
+
+    public void setTipoCliente(String tipoCliente) {
+        if (!"PARTICULAR".equals(tipoCliente) && !"EMPRESA".equals(tipoCliente)) {
+            throw new IllegalArgumentException("El tipo de cliente debe ser PARTICULAR o EMPRESA.");
+        }
+        this.tipoCliente = tipoCliente;
+    }
+}
