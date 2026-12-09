@@ -1,4 +1,6 @@
 package cl.duoc.galditrack.model;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Cliente {
 
@@ -6,6 +8,8 @@ public class Cliente {
      private String nombreCompleto;
      private String telefono;
      private String tipoCliente;   // PARTICULAR o EMPRESA
+    // Pedidos del cliente (relación 1 a N: un cliente puede tener varios pedidos)
+    private List<Pedido> pedidos = new ArrayList<>();
 
      public Cliente(String rut, String nombreCompleto, String telefono, String tipoCliente) {
         setRut(rut);
@@ -48,5 +52,16 @@ public class Cliente {
             throw new IllegalArgumentException("El tipo de cliente debe ser PARTICULAR o EMPRESA.");
         }
         this.tipoCliente = tipoCliente;
+    }
+    public List<Pedido> getPedidos() {
+        return pedidos;
+    }
+
+    public void agregarPedido(Pedido pedido) {
+        // No acepta un pedido vacío
+        if (pedido == null) {
+            throw new IllegalArgumentException("El pedido no puede ser nulo.");
+        }
+        pedidos.add(pedido);
     }
 }
