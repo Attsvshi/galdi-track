@@ -1,0 +1,36 @@
+/* Hoja de estilos de GaldiTrack. Se usa en TODAS las vistas. */
+
+/* Fondo y letra de toda la aplicación */
+.root {
+    -fx-font-family: "Segoe UI", Arial;
+    -fx-font-size: 13px;
+    -fx-background-color: #fdf6f0;
+}
+
+/* Títulos de cada vista */
+.titulo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7a3e48;
+}
+
+/* Botones */
+.button {
+    -fx-background-color: #d98695;
+    -fx-text-fill: white;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #c26b7c;
+}
+
+/* Mensajes: uno para errores y otro para avisos correctos */
+.mensaje-error {
+    -fx-text-fill: #b00020;
+}
+
+.mensaje-ok {
+    -fx-text-fill: #2e7d32;
+}
