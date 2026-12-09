@@ -71,8 +71,8 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <!-- Clase principal: módulo/paquete.clase que arranca la aplicación -->
-                            <mainClass>cl.duoc.galditrack.HelloApplication</mainClass>
+                            <!-- Clase principal: paquete.clase que arranca la aplicación -->
+                            <mainClass>cl.duoc.galditrack.App</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>
