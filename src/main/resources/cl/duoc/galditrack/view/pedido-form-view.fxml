@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.galditrack.controller.PedidoFormController"
+      stylesheets="@estilos.css"
+      spacing="12" prefWidth="760">
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <Label text="Registro de pedido" styleClass="titulo"/>
+
+    <HBox spacing="16">
+
+        <!-- Columna izquierda: datos del pedido y del cliente -->
+        <VBox spacing="10" prefWidth="360" minWidth="360">
+            <Label text="Datos del pedido"/>
+            <GridPane hgap="10" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="95"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Tipo" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbTipo" promptText="Seleccione" maxWidth="Infinity"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Código" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCodigo" promptText="Ej: TOR-0001"
+                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Fecha entrega" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <DatePicker fx:id="dpFecha" maxWidth="Infinity"
+                            GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Franja" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbFranja" promptText="Seleccione" maxWidth="Infinity"
+                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Estado" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbEstado" maxWidth="Infinity"
+                          GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <Label text="Cliente"/>
+            <GridPane hgap="10" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="95"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Existente" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbCliente" promptText="Seleccione" maxWidth="Infinity"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <CheckBox fx:id="chkClienteNuevo" text="Registrar cliente nuevo"
+                          GridPane.rowIndex="1" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
+                <Label text="RUT" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtRut" promptText="12345678-9"
+                           GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Nombre" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtNombre" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Teléfono" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtTelefono" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Tipo cliente" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbTipoCliente" promptText="Seleccione" maxWidth="Infinity"
+                          GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            </GridPane>
+        </VBox>
+
+        <!-- Columna derecha: datos propios de cada tipo (se habilita solo el que corresponde) -->
+        <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <TitledPane fx:id="tpTorta" text="Datos de la torta" collapsible="false" animated="false">
+                <content>
+                    <GridPane hgap="10" vgap="8">
+                        <padding>
+                            <Insets top="8" right="8" bottom="8" left="8"/>
+                        </padding>
+                        <Label text="Pisos (1 a 5)" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtPisos" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label text="Relleno" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbRelleno" promptText="Seleccione" maxWidth="Infinity"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    </GridPane>
+                </content>
+            </TitledPane>
+
+            <TitledPane fx:id="tpCoctel" text="Datos del cóctel" collapsible="false" animated="false">
+                <content>
+                    <GridPane hgap="10" vgap="8">
+                        <padding>
+                            <Insets top="8" right="8" bottom="8" left="8"/>
+                        </padding>
+                        <Label text="Canapés (20 a 500)" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtCanapes" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label text="Estilo" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbEstilo" promptText="Seleccione" maxWidth="Infinity"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    </GridPane>
+                </content>
+            </TitledPane>
+
+            <TitledPane fx:id="tpCoffeeBreak" text="Datos del coffee break" collapsible="false" animated="false">
+                <content>
+                    <GridPane hgap="10" vgap="8">
+                        <padding>
+                            <Insets top="8" right="8" bottom="8" left="8"/>
+                        </padding>
+                        <Label text="Personas (10 a 200)" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtPersonas" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label text="Nivel servicio" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbNivel" promptText="Seleccione" maxWidth="Infinity"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    </GridPane>
+                </content>
+            </TitledPane>
+        </VBox>
+    </HBox>
+
+    <!-- Botones -->
+    <HBox spacing="8">
+        <Button fx:id="btnGuardar" text="Guardar" defaultButton="true" prefWidth="130" onAction="#onGuardar"/>
+        <Button fx:id="btnCancelar" text="Cancelar" onAction="#onCancelar"/>
+    </HBox>
+
+    <!-- Área de mensajes -->
+    <Label fx:id="lblMensaje" maxWidth="Infinity" minHeight="34" wrapText="true"/>
+</VBox>
