@@ -30,6 +30,7 @@ public abstract class Pedido {
         this.codigo = codigo;
         setFechaEntrega(fechaEntrega);
         setFranja(franja);
+        setCliente(cliente);
     }
 
     // El código solo tiene getter: no existe setCodigo, así no se puede cambiar
@@ -72,6 +73,15 @@ public abstract class Pedido {
             throw new IllegalStateException("El pedido ya está en el último estado (ENTREGADO).");
         }
         estado = ESTADOS.get(pos + 1);
+    }
+
+    public Cliente getCliente() { return cliente; }
+
+    public void setCliente(Cliente cliente) {
+        if (cliente == null) {
+            throw new IllegalArgumentException("Debe asociar el pedido a un cliente.");
+        }
+        this.cliente = cliente;
     }
 
     /** Polimorfismo: cada tipo de pedido calcula su precio con su propia regla. */
