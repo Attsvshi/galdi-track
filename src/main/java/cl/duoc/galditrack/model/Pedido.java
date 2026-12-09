@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Pedido: clase abstracta, madre de Torta, Coctel y CoffeeBreak.
+ * Pedido: clase abstracta, padre de Torta, Coctel y CoffeeBreak.
  * Guarda los datos comunes. Cada hija calcula su precio a su manera.
  */
 public abstract class Pedido {
@@ -30,7 +30,53 @@ public abstract class Pedido {
         this.codigo = codigo;
         setFechaEntrega(fechaEntrega);
         setFranja(franja);
-        setCliente(cliente);
     }
 
+    // El código solo tiene getter: no existe setCodigo, así no se puede cambiar
+    public String getCodigo() { return codigo; }
 
+    public LocalDate getFechaEntrega() { return fechaEntrega; }
+
+    public void setFechaEntrega(LocalDate fechaEntrega) {
+        if (fechaEntrega == null) {
+            throw new IllegalArgumentException("Debe indicar la fecha de entrega.");
+        }
+        if (fechaEntrega.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha de entrega no puede ser anterior a hoy.");
+        }
+        this.fechaEntrega = fechaEntrega;
+    }
+
+    public String getFranja() { return franja; }
+
+    public void setFranja(String franja) {
+        if (!FRANJAS.contains(franja)) {
+            throw new IllegalArgumentException("La franja debe ser una de: " + FRANJAS);
+        }
+        this.franja = franja;
+    }
+
+    public String getEstado() { return estado; }
+
+    public void setEstado(String estado) {
+        if (!ESTADOS.contains(estado)) {
+            throw new IllegalArgumentException("El estado debe ser uno de: " + ESTADOS);
+        }
+        this.estado = estado;
+    }
+
+    /** Pasa al estado siguiente: Pendiente, En preparación, Listo, Entregado. */
+    public void avanzarEstado() {
+        int pos = ESTADOS.indexOf(estado);
+        if (pos == ESTADOS.size() - 1) {
+            throw new IllegalStateException("El pedido ya está en el último estado (ENTREGADO).");
+        }
+        estado = ESTADOS.get(pos + 1);
+    }
+
+    /** Polimorfismo: cada tipo de pedido calcula su precio con su propia regla. */
+    public abstract int calcularPrecio();
+
+    /** Nombre del tipo de pedido, para mostrarlo en la tabla. */
+    public abstract String getTipo();
+}
