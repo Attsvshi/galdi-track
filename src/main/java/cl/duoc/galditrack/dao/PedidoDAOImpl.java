@@ -103,7 +103,7 @@ public class PedidoDAOImpl implements PedidoDAO
 
                 conn.commit();
             } catch (SQLException e) {
-                // Si algo falla, se deshace todo antes de avisar
+                // Si algo falla, se deshace todos antes de avisar
                 conn.rollback();
                 throw e;
             }
