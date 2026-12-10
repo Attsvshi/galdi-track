@@ -159,7 +159,7 @@ public class MainController {
     private void abrirFormulario(Pedido pedidoEditar) {
         try {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/cl/duoc/galditrack/view/pedido-form-view.fxml"));
+                    getClass().getResource("/cl/duoc/galditrack/view/pedido-from-view.fxml"));
             Parent root = loader.load();
 
             PedidoFormController controller = loader.getController();
