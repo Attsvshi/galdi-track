@@ -4,7 +4,7 @@ import cl.duoc.galditrack.model.Pedido;
 import java.util.List;
 
 /**
- * Operaciones de almacenamiento que utiliza la ventana.
+ * Operaciones de almacenamiento que utiliza el repositorio.
  */
 public interface PedidoDAO {
 
