@@ -1,4 +1,5 @@
 package cl.duoc.galditrack.dao;
+
 import cl.duoc.galditrack.conexion.ConexionBD;
 import cl.duoc.galditrack.model.Cliente;
 import java.sql.Connection;
@@ -17,16 +18,23 @@ public class ClienteDAOImpl implements ClienteDAO
                 FROM cliente
                 ORDER BY nombre_completo
                 """;
+
         List<Cliente> lista = new ArrayList<>();
+
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
                 lista.add(construirCliente(rs));
             }
             return lista;
+
         } catch (SQLException e) {
             throw new PersistenciaException("No fue posible obtener la lista de clientes.", e);
+        } catch (IllegalArgumentException e) {
+            // Un dato guardado no pasa las validaciones del modelo
+            throw new PersistenciaException("Hay un cliente guardado con datos no válidos: " + e.getMessage(), e);
         }
     }
 
@@ -37,17 +45,23 @@ public class ClienteDAOImpl implements ClienteDAO
                 FROM cliente
                 WHERE rut = ?
                 """;
+
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, rut);
+
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return construirCliente(rs);
                 }
                 return null;
             }
+
         } catch (SQLException e) {
             throw new PersistenciaException("No fue posible buscar el cliente.", e);
+        } catch (IllegalArgumentException e) {
+            throw new PersistenciaException("Hay un cliente guardado con datos no válidos: " + e.getMessage(), e);
         }
     }
 
@@ -57,13 +71,16 @@ public class ClienteDAOImpl implements ClienteDAO
                 INSERT INTO cliente (rut, nombre_completo, telefono, tipo_cliente)
                 VALUES (?, ?, ?, ?)
                 """;
+
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, cliente.getRut());
             ps.setString(2, cliente.getNombreCompleto());
             ps.setString(3, cliente.getTelefono());
             ps.setString(4, cliente.getTipoCliente());
             ps.executeUpdate();
+
         } catch (SQLException e) {
             throw new PersistenciaException("No fue posible guardar el cliente.", e);
         }

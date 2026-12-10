@@ -11,8 +11,11 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /*
  * Implementación concreta del DAO para la entidad Pedido.
@@ -32,12 +35,13 @@ public class PedidoDAOImpl implements PedidoDAO
      */
     @Override
     public List<Pedido> obtenerTodos() throws PersistenciaException {
+
         String sql = """
                 SELECT p.codigo, p.id_tipo, p.fecha_entrega, p.franja, p.estado,
-                       c.rut, c.nombre_completo, c.telefono, c.tipo_cliente,
-                       t.pisos, t.relleno,
-                       co.canapes, co.estilo,
-                       cb.personas, cb.nivel_servicio
+                      c.rut, c.nombre_completo, c.telefono, c.tipo_cliente,
+                      t.pisos, t.relleno,
+                      co.canapes, co.estilo,
+                      cb.personas, cb.nivel_servicio
                 FROM pedido p
                 JOIN cliente c ON c.rut = p.rut_cliente
                 LEFT JOIN pedido_torta t ON t.codigo_pedido = p.codigo
@@ -48,13 +52,16 @@ public class PedidoDAOImpl implements PedidoDAO
 
         List<Pedido> lista = new ArrayList<>();
 
+        // Un solo objeto Cliente por RUT: así sus pedidos quedan en la misma lista (relación 1 a N)
+        Map<String, Cliente> clientes = new HashMap<>();
+
         // try-with-resources: cierra Connection, PreparedStatement y ResultSet solos
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                lista.add(construirPedido(rs));
+                lista.add(construirPedido(rs, clientes));
             }
             return lista;
 
@@ -72,6 +79,7 @@ public class PedidoDAOImpl implements PedidoDAO
      */
     @Override
     public void insertar(Pedido pedido) throws PersistenciaException {
+
         String sqlPedido = """
                 INSERT INTO pedido (codigo, id_tipo, fecha_entrega, franja, estado, rut_cliente)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -94,7 +102,6 @@ public class PedidoDAOImpl implements PedidoDAO
                 insertarDatosDelTipo(conn, pedido);
 
                 conn.commit();
-
             } catch (SQLException e) {
                 // Si algo falla, se deshace todo antes de avisar
                 conn.rollback();
@@ -112,6 +119,7 @@ public class PedidoDAOImpl implements PedidoDAO
      */
     @Override
     public void actualizar(Pedido pedido) throws PersistenciaException {
+
         String sqlPedido = """
                 UPDATE pedido
                 SET fecha_entrega = ?, franja = ?, estado = ?
@@ -131,7 +139,6 @@ public class PedidoDAOImpl implements PedidoDAO
                 actualizarDatosDelTipo(conn, pedido);
 
                 conn.commit();
-
             } catch (SQLException e) {
                 conn.rollback();
                 throw e;
@@ -148,6 +155,7 @@ public class PedidoDAOImpl implements PedidoDAO
      */
     @Override
     public void eliminar(String codigo) throws PersistenciaException {
+
         String sql = "DELETE FROM pedido WHERE codigo = ?";
 
         try (Connection conn = ConexionBD.getConnection();
@@ -165,17 +173,24 @@ public class PedidoDAOImpl implements PedidoDAO
 
     /*
      * Reconstruye el objeto de la subclase correcta según id_tipo (polimorfismo).
+     * Si el cliente ya fue creado para otro pedido, se reutiliza el mismo objeto.
      */
-    private Pedido construirPedido(ResultSet rs) throws SQLException {
-        Cliente cliente = new Cliente(
-                rs.getString("rut"),
-                rs.getString("nombre_completo"),
-                rs.getString("telefono"),
-                rs.getString("tipo_cliente")
-        );
+    private Pedido construirPedido(ResultSet rs, Map<String, Cliente> clientes) throws SQLException {
+
+        String rut = rs.getString("rut");
+        Cliente cliente = clientes.get(rut);
+        if (cliente == null) {
+            cliente = new Cliente(
+                    rut,
+                    rs.getString("nombre_completo"),
+                    rs.getString("telefono"),
+                    rs.getString("tipo_cliente")
+            );
+            clientes.put(rut, cliente);
+        }
 
         String codigo = rs.getString("codigo");
-        java.time.LocalDate fecha = rs.getDate("fecha_entrega").toLocalDate();
+        LocalDate fecha = rs.getDate("fecha_entrega").toLocalDate();
         String franja = rs.getString("franja");
 
         Pedido pedido;
@@ -194,6 +209,10 @@ public class PedidoDAOImpl implements PedidoDAO
 
         // El pedido nace en PENDIENTE, así que se le pone el estado guardado
         pedido.setEstado(rs.getString("estado"));
+
+        // Relación 1 a N: el pedido se agrega a la lista de su cliente
+        cliente.agregarPedido(pedido);
+
         return pedido;
     }
 
@@ -209,6 +228,7 @@ public class PedidoDAOImpl implements PedidoDAO
 
     // Segundo INSERT de la transacción: usa la misma conexión
     private void insertarDatosDelTipo(Connection conn, Pedido pedido) throws SQLException {
+
         if (pedido instanceof Torta torta) {
             String sql = "INSERT INTO pedido_torta (codigo_pedido, pisos, relleno) VALUES (?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -238,6 +258,7 @@ public class PedidoDAOImpl implements PedidoDAO
 
     // Segundo UPDATE de la transacción: usa la misma conexión
     private void actualizarDatosDelTipo(Connection conn, Pedido pedido) throws SQLException {
+
         if (pedido instanceof Torta torta) {
             String sql = "UPDATE pedido_torta SET pisos = ?, relleno = ? WHERE codigo_pedido = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
