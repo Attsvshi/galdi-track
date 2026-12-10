@@ -34,10 +34,10 @@ public class PedidoDAOImpl implements PedidoDAO
     public List<Pedido> obtenerTodos() throws PersistenciaException {
         String sql = """
                 SELECT p.codigo, p.id_tipo, p.fecha_entrega, p.franja, p.estado,
-                       c.rut, c.nombre, c.telefono, c.tipo_cliente,
+                       c.rut, c.nombre_completo, c.telefono, c.tipo_cliente,
                        t.pisos, t.relleno,
                        co.canapes, co.estilo,
-                       cb.personas, cb.nivel
+                       cb.personas, cb.nivel_servicio
                 FROM pedido p
                 JOIN cliente c ON c.rut = p.rut_cliente
                 LEFT JOIN pedido_torta t ON t.codigo_pedido = p.codigo
@@ -60,6 +60,9 @@ public class PedidoDAOImpl implements PedidoDAO
 
         } catch (SQLException e) {
             throw new PersistenciaException("No fue posible obtener la lista de pedidos.", e);
+        } catch (IllegalArgumentException e) {
+            // Un dato guardado no pasa las validaciones del modelo
+            throw new PersistenciaException("Hay un pedido guardado con datos no válidos: " + e.getMessage(), e);
         }
     }
 
@@ -93,7 +96,7 @@ public class PedidoDAOImpl implements PedidoDAO
                 conn.commit();
 
             } catch (SQLException e) {
-                // Si algo falla, se deshace todos antes de avisar
+                // Si algo falla, se deshace todo antes de avisar
                 conn.rollback();
                 throw e;
             }
@@ -166,7 +169,7 @@ public class PedidoDAOImpl implements PedidoDAO
     private Pedido construirPedido(ResultSet rs) throws SQLException {
         Cliente cliente = new Cliente(
                 rs.getString("rut"),
-                rs.getString("nombre"),
+                rs.getString("nombre_completo"),
                 rs.getString("telefono"),
                 rs.getString("tipo_cliente")
         );
@@ -186,7 +189,7 @@ public class PedidoDAOImpl implements PedidoDAO
                     rs.getInt("canapes"), rs.getString("estilo"));
         } else {
             pedido = new CoffeeBreak(codigo, fecha, franja, cliente,
-                    rs.getInt("personas"), rs.getString("nivel"));
+                    rs.getInt("personas"), rs.getString("nivel_servicio"));
         }
 
         // El pedido nace en PENDIENTE, así que se le pone el estado guardado
@@ -223,7 +226,7 @@ public class PedidoDAOImpl implements PedidoDAO
                 ps.executeUpdate();
             }
         } else if (pedido instanceof CoffeeBreak coffee) {
-            String sql = "INSERT INTO pedido_coffee_break (codigo_pedido, personas, nivel) VALUES (?, ?, ?)";
+            String sql = "INSERT INTO pedido_coffee_break (codigo_pedido, personas, nivel_servicio) VALUES (?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, coffee.getCodigo());
                 ps.setInt(2, coffee.getPersonas());
@@ -252,7 +255,7 @@ public class PedidoDAOImpl implements PedidoDAO
                 ps.executeUpdate();
             }
         } else if (pedido instanceof CoffeeBreak coffee) {
-            String sql = "UPDATE pedido_coffee_break SET personas = ?, nivel = ? WHERE codigo_pedido = ?";
+            String sql = "UPDATE pedido_coffee_break SET personas = ?, nivel_servicio = ? WHERE codigo_pedido = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setInt(1, coffee.getPersonas());
                 ps.setString(2, coffee.getNivelServicio());
