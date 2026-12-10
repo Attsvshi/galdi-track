@@ -1,4 +1,4 @@
-package dao;
+package cl.duoc.galditrack.dao;
 import cl.duoc.galditrack.model.Cliente;
 import java.util.List;
 
