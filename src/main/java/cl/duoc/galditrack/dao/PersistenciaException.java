@@ -1,4 +1,4 @@
-package dao;
+package cl.duoc.galditrack.dao;
 
 public class PersistenciaException extends Exception
 {
