@@ -12,6 +12,8 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -24,6 +26,11 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Controlador de la vista principal: muestra la tabla de pedidos,
+ * permite buscar en tiempo real y abre el formulario para crear o editar.
+ * Solo habla con el repository, nunca con los DAO directamente.
+ */
 public class MainController {
 
     @FXML
@@ -63,6 +70,7 @@ public class MainController {
         cargarPedidos();
     }
 
+    // Define qué dato muestra cada columna de la tabla
     private void configurarColumnas() {
         colCodigo.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getCodigo()));
         colTipo.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTipo()));
@@ -79,6 +87,7 @@ public class MainController {
                 new SimpleStringProperty(formatoPesos.format(cell.getValue().calcularPrecio())));
     }
 
+    // Búsqueda en tiempo real por código, RUT o nombre del cliente (RF3)
     private void configurarBuscador() {
         txtBuscar.textProperty().addListener((obs, oldVal, newVal) -> {
             String filtro = (newVal == null) ? "" : newVal.trim().toLowerCase();
@@ -96,6 +105,7 @@ public class MainController {
         });
     }
 
+    // Lee todos los pedidos desde la base de datos (a través del repository)
     private void cargarPedidos() {
         try {
             List<Pedido> pedidos = repository.obtenerTodos();
@@ -129,6 +139,15 @@ public class MainController {
             return;
         }
 
+        // Pide confirmación antes de borrar (RF5)
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
+                "¿Eliminar el pedido " + seleccionado.getCodigo() + "?",
+                ButtonType.YES, ButtonType.NO);
+        confirmacion.setHeaderText(null);
+        if (confirmacion.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
+            return;
+        }
+
         try {
             repository.eliminar(seleccionado.getCodigo());
             cargarPedidos();
@@ -138,6 +157,7 @@ public class MainController {
         }
     }
 
+    // Pasa el pedido seleccionado al siguiente estado y lo guarda (C6)
     @FXML
     private void onAvanzarEstado() {
         Pedido seleccionado = tabla.getSelectionModel().getSelectedItem();
@@ -156,10 +176,11 @@ public class MainController {
         }
     }
 
+    // Abre el formulario en una ventana secundaria; si pedidoEditar es null, es un pedido nuevo
     private void abrirFormulario(Pedido pedidoEditar) {
         try {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/cl/duoc/galditrack/view/pedido-from-view.fxml"));
+                    getClass().getResource("/cl/duoc/galditrack/view/pedido-form-view.fxml"));
             Parent root = loader.load();
 
             PedidoFormController controller = loader.getController();
