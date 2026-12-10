@@ -7,7 +7,6 @@ import cl.duoc.galditrack.dao.PedidoDAOImpl;
 import cl.duoc.galditrack.dao.PersistenciaException;
 import cl.duoc.galditrack.model.Cliente;
 import cl.duoc.galditrack.model.Coctel;
-import cl.duoc.galditrack.model.CoffeeBreak;
 import cl.duoc.galditrack.model.Pedido;
 import cl.duoc.galditrack.model.Torta;
 
