@@ -1,12 +1,9 @@
 package cl.duoc.galditrack.model;
 
 import java.time.LocalDate;
+import java.util.List;
 
-/**
- * Coffee break: hija de Pedido. No implementa la interfaz de cadena de frío.
- * Precio: cantidad de personas por $4.500 (básico), $6.500 (ejecutivo) o $9.000 (premium),
- * más $30.000 de montaje si supera las 100 personas.
- */
+
 // "extends" = hereda los datos de Pedido (código, fecha, franja, estado, cliente)
 public class CoffeeBreak extends Pedido {
 
@@ -16,6 +13,9 @@ public class CoffeeBreak extends Pedido {
     // Límites de personas (public para usarlos también en el formulario)
     public static final int PERSONAS_MINIMO = 10;
     public static final int PERSONAS_MAXIMO = 200;
+
+    // Lista cerrada de niveles de servicio (iguales a las que acepta la base de datos)
+    public static final List<String> NIVELES = List.of("BASICO", "EJECUTIVO", "PREMIUM");
 
     // Precio por persona según el nivel de servicio
     private static final int PRECIO_BASICO = 4500;
@@ -56,15 +56,14 @@ public class CoffeeBreak extends Pedido {
     }
 
     public void setNivelServicio(String nivelServicio) {
-        // Solo acepta uno de los 3 niveles, cualquier otro texto da error
-        if (!"BASICO".equals(nivelServicio) && !"EJECUTIVO".equals(nivelServicio)
-                && !"PREMIUM".equals(nivelServicio)) {
-            throw new IllegalArgumentException("El nivel de servicio debe ser BASICO, EJECUTIVO o PREMIUM.");
+        // Solo acepta uno de los niveles de la lista, cualquier otro texto da error
+        if (!NIVELES.contains(nivelServicio)) {
+            throw new IllegalArgumentException("El nivel de servicio debe ser uno de: " + NIVELES);
         }
         this.nivelServicio = nivelServicio;
     }
 
-    // @Override = este método ya existe en Pedido y aquí se escribe a la manera del coffee break
+    // @Override = este métodos ya existe en Pedido y aquí se escribe a la manera del coffee break
     @Override
     public String getTipo() {
         return TIPO;

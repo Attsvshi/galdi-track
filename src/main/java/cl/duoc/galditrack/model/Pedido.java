@@ -3,10 +3,7 @@ package cl.duoc.galditrack.model;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Pedido: clase abstracta, padre de Torta, Coctel y CoffeeBreak.
- * Guarda los datos comunes. Cada hija calcula su precio a su manera.
- */
+
 public abstract class Pedido {
 
     // Listas cerradas (iguales a las que acepta la base de datos)
@@ -17,7 +14,7 @@ public abstract class Pedido {
     private final String codigo;      // final: no se puede modificar una vez registrado
     private LocalDate fechaEntrega;
     private String franja;
-    private String estado = "PENDIENTE";   // todo pedido nace en Pendiente
+    private String estado = "PENDIENTE";   // todos pedido nace en Pendiente
     private Cliente cliente;
 
     /** El prefijo (TOR, COC o CBK) lo entrega cada hija para validar el código. */
@@ -38,14 +35,19 @@ public abstract class Pedido {
 
     public LocalDate getFechaEntrega() { return fechaEntrega; }
 
+    // Aquí solo se revisa que haya fecha. La regla "no anterior a hoy" está más abajo,
+    // porque este setter también se usa al leer pedidos antiguos desde la base de datos.
     public void setFechaEntrega(LocalDate fechaEntrega) {
         if (fechaEntrega == null) {
             throw new IllegalArgumentException("Debe indicar la fecha de entrega.");
         }
-        if (fechaEntrega.isBefore(LocalDate.now())) {
+        this.fechaEntrega = fechaEntrega;
+    }
+
+    public static void validarFechaNoAnteriorAHoy(LocalDate fecha) {
+        if (fecha != null && fecha.isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("La fecha de entrega no puede ser anterior a hoy.");
         }
-        this.fechaEntrega = fechaEntrega;
     }
 
     public String getFranja() { return franja; }

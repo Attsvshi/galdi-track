@@ -1,12 +1,9 @@
 package cl.duoc.galditrack.model;
 
 import java.time.LocalDate;
+import java.util.List;
 
-/**
- * Cóctel: hija de Pedido. Implementa la interfaz de cadena de frío.
- * <p>
- * Precio: cantidad de canapés por $1.200 (salado), $900 (dulce) o $1.050 (mixto).
- */
+
 // extends : hereda los datos de Pedido (código, fecha, franja, estado, cliente)
 // implements: cumple el contrato de la interfaz (tiene que tener getTemperaturaMaxima)
 public class Coctel extends Pedido implements RequiereCadenaDeFrio {
@@ -17,6 +14,9 @@ public class Coctel extends Pedido implements RequiereCadenaDeFrio {
     // Límites de canapés (public para usarlos también en el formulario)
     public static final int CANAPES_MINIMO = 20;
     public static final int CANAPES_MAXIMO = 500;
+
+    // Lista cerrada de estilos (iguales a las que acepta la base de datos)
+    public static final List<String> ESTILOS = List.of("SALADO", "DULCE", "MIXTO");
 
     // Precio por canapé según el estilo
     private static final int PRECIO_SALADO = 1200;
@@ -56,9 +56,9 @@ public class Coctel extends Pedido implements RequiereCadenaDeFrio {
     }
 
     public void setEstilo(String estilo) {
-        // Solo acepta uno de los 3 estilos, cualquier otro texto da error
-        if (!"SALADO".equals(estilo) && !"DULCE".equals(estilo) && !"MIXTO".equals(estilo)) {
-            throw new IllegalArgumentException("El estilo debe ser SALADO, DULCE o MIXTO.");
+        // Solo acepta uno de los estilos de la lista, cualquier otro texto da error
+        if (!ESTILOS.contains(estilo)) {
+            throw new IllegalArgumentException("El estilo debe ser uno de: " + ESTILOS);
         }
         this.estilo = estilo;
     }
